@@ -3,65 +3,89 @@
   "frameworks": [
     {
       "id": "RBI-RAAI-2026",
-      "title": "RBI Guidance on Responsible Adoption of Artificial Intelligence (RAAI), 2026",
+      "title": "RBI Guidance on Responsible Adoption of AI (RAAI), 2026",
       "circular": "RBI/2026-27/327 (Dec 10, 2026)",
+      "region": "India",
       "source_url": "https://www.rbi.org.in/"
     },
     {
       "id": "RBI-MRM-2026",
       "title": "RBI Model Risk Management (MRM) Guidance",
       "circular": "Dec 3, 2026",
+      "region": "India",
       "source_url": "https://www.rbi.org.in/"
     },
     {
       "id": "SEBI-AI-2026",
-      "title": "SEBI Responsible AI Framework for Capital Markets (Consultation)",
+      "title": "SEBI Responsible AI Framework for Capital Markets",
       "circular": "Dec 2026",
+      "region": "India",
       "source_url": "https://www.sebi.gov.in/"
+    },
+    {
+      "id": "EU-AI-ACT",
+      "title": "EU Artificial Intelligence Act (Articles 9, 14, 15)",
+      "circular": "Regulation (EU) 2024/1689",
+      "region": "European Union",
+      "source_url": "https://eur-lex.europa.eu/"
+    },
+    {
+      "id": "NIST-AI-RMF",
+      "title": "NIST AI Risk Management Framework (MAP / MEASURE / MANAGE)",
+      "circular": "NIST AI 100-1",
+      "region": "United States / Global",
+      "source_url": "https://www.nist.gov/itl/ai-risk-management-framework"
+    },
+    {
+      "id": "OWASP-LLM",
+      "title": "OWASP Top 10 for LLM & Agentic Applications",
+      "circular": "LLM01 / LLM02 / LLM06",
+      "region": "Global",
+      "source_url": "https://genai.owasp.org/"
     }
   ],
   "controls": [
     {
-      "control_id": "RAAI-01",
-      "framework": "RBI-RAAI-2026",
-      "title": "Least-Privilege Agent Tool Permissions",
+      "control_id": "RAAI-01 / OWASP-LLM06",
+      "framework": "RBI-RAAI-2026 / OWASP-LLM",
+      "title": "Least-Privilege Agent Tool Permissions (Excessive Agency Guard)",
       "requirement": "Restrict autonomous AI agent tool access strictly to minimum necessary actions; deny unapproved tools by default.",
       "enforcement": "Fail-closed policy allowlist in policies/*.json; unknown tools return DENY."
     },
     {
-      "control_id": "RAAI-02",
-      "framework": "RBI-RAAI-2026",
+      "control_id": "RAAI-02 / EU-ART14",
+      "framework": "RBI-RAAI-2026 / EU-AI-ACT",
       "title": "Human-in-the-Loop (HITL) Approval on High-Impact Actions",
-      "requirement": "Mandate explicit human approval before executing irreversible financial or customer-impacting actions (loan disbursal, payouts, account freeze).",
-      "enforcement": "Decision 'ASK' with amount thresholds (e.g., INR > 0 or > 25,000) before execution."
+      "requirement": "Mandate explicit human approval before executing irreversible financial, credit, employment, or customer-impacting actions.",
+      "enforcement": "Decision 'ASK' with amount thresholds before execution."
     },
     {
-      "control_id": "RAAI-03",
-      "framework": "RBI-RAAI-2026 / SEBI-AI-2026",
-      "title": "Independent Emergency Kill-Switch",
-      "requirement": "Maintain an independent off-switch to halt autonomous agent execution immediately during anomalies or market stress.",
-      "enforcement": "state/killswitch.json checked prior to every tool evaluation; TRIPPED state blocks all non-read calls."
+      "control_id": "RAAI-03 / EU-ART14-STOP",
+      "framework": "RBI-RAAI-2026 / SEBI-AI-2026 / EU-AI-ACT",
+      "title": "Independent Emergency Kill-Switch (Stop-Button)",
+      "requirement": "Maintain an independent off-switch to halt autonomous agent execution immediately during anomalies or stress.",
+      "enforcement": "state/killswitch.json checked prior to every tool evaluation; TRIPPED state blocks all tool calls."
     },
     {
-      "control_id": "MRM-01",
-      "framework": "RBI-MRM-2026",
+      "control_id": "MRM-01 / NIST-MAP",
+      "framework": "RBI-MRM-2026 / NIST-AI-RMF",
       "title": "Model Inventory & Ownership Governance",
-      "requirement": "Maintain a board-visible inventory of all AI/ML models and chatbots, including risk tier, owner, and validation date.",
+      "requirement": "Maintain a board-visible inventory of all AI/ML models and agents, including risk tier, owner, and validation date.",
       "enforcement": "data/model_inventory.json validated and summarized in audit-report."
     },
     {
-      "control_id": "MRM-02",
-      "framework": "RBI-MRM-2026",
+      "control_id": "MRM-02 / OWASP-LLM01",
+      "framework": "RBI-MRM-2026 / OWASP-LLM / EU-AI-ACT",
       "title": "Prompt-Injection & Data-Poisoning Input Guard",
       "requirement": "Detect and block adversarial instructions attempting to override system controls or exfiltrate sensitive records.",
-      "enforcement": "Input pattern scanner denies suspicious override/exfiltration payloads before tool execution."
+      "enforcement": "Input pattern scanner denies override/exfiltration payloads before tool execution."
     },
     {
-      "control_id": "DPDP-01",
-      "framework": "RBI-RAAI-2026",
-      "title": "DPDP Consent & Financial PII Redaction",
-      "requirement": "Prevent raw PAN, Aadhaar, or card/account numbers from leaking into unredacted agent logs.",
-      "enforcement": "Audit logger hashes/masks PAN & Aadhaar patterns before writing to audit.jsonl."
+      "control_id": "DPDP-01 / GDPR-01",
+      "framework": "RBI-RAAI-2026 / EU-AI-ACT / OWASP-LLM",
+      "title": "Global PII & Payment Data Redaction (PAN, Aadhaar, SSN, Card, Email)",
+      "requirement": "Prevent raw personal identifiers and payment numbers from leaking into unredacted agent audit logs.",
+      "enforcement": "Audit logger masks PAN, Aadhaar, US SSN, 16-digit card numbers, and emails before writing audit.jsonl."
     }
   ]
 }

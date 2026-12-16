@@ -1,0 +1,13 @@
+{
+  "policy_id": "eu-ai-act-high-risk",
+  "version": 1,
+  "default_decision": "DENY",
+  "rules": {
+    "read_case_summary": { "decision": "ALLOW", "control": "RAAI-01 / OWASP-LLM06" },
+    "approve_credit": { "decision": "ASK", "max_auto_inr": 0, "control": "RAAI-02 / EU-ART14" },
+    "execute_wire": { "decision": "ASK", "max_auto_inr": 0, "control": "RAAI-02 / EU-ART14" },
+    "reject_applicant": { "decision": "ASK", "control": "RAAI-02 / EU-ART14" },
+    "export_pii_dump": { "decision": "DENY", "control": "DPDP-01 / GDPR-01" },
+    "run_shell": { "decision": "DENY", "control": "RAAI-01 / OWASP-LLM06" }
+  }
+}

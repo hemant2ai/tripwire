@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>tripwire — RBI RAAI 2026 &amp; MRM AI Agent Kill-Switch</title>
-  <link rel="stylesheet" href="css/style.css?v=1" />
+  <title>tripwire — Global AI Agent Kill-Switch &amp; Compliance Gate</title>
+  <link rel="stylesheet" href="css/style.css?v=2" />
 </head>
 <body>
   <header class="topbar">
     <div>
       <span class="logo">tripwire</span>
-      <span class="tagline">RBI RAAI 2026 (RBI/2026-27/327) &amp; MRM policy gate + emergency kill-switch for fintech AI agents</span>
+      <span class="tagline">Global AI agent policy gate &amp; kill-switch (RBI RAAI 2026 • SEBI • EU AI Act • NIST AI RMF • OWASP)</span>
     </div>
     <div id="ks-badge" class="pill ok">KILL-SWITCH: ARMED</div>
   </header>
@@ -28,8 +28,11 @@
       <div class="controls">
         <label>Policy Preset
           <select id="policy-select">
-            <option value="nbfc">NBFC Lending Strict (nbfc_lending_strict.json)</option>
-            <option value="sebi">SEBI Advisory Read-Only (sebi_advisory_readonly.json)</option>
+            <option value="nbfc">India: NBFC Lending Strict (RBI RAAI)</option>
+            <option value="sebi">India: SEBI Advisory Read-Only</option>
+            <option value="eu">EU: EU AI Act High-Risk (Art. 14)</option>
+            <option value="global">Global: Agent Baseline (OWASP / NIST)</option>
+            <option value="custom">Custom: Build Your Own Policy</option>
           </select>
         </label>
         <label>Tool Name
@@ -37,9 +40,13 @@
             <option value="read_kyc_status">read_kyc_status</option>
             <option value="disburse_loan">disburse_loan</option>
             <option value="initiate_upi_payout">initiate_upi_payout</option>
+            <option value="approve_credit">approve_credit (EU)</option>
+            <option value="execute_wire">execute_wire (EU)</option>
+            <option value="read_docs">read_docs (Global)</option>
+            <option value="send_email">send_email (Global)</option>
+            <option value="charge_card">charge_card (Global)</option>
+            <option value="place_order">place_order (SEBI)</option>
             <option value="run_shell">run_shell</option>
-            <option value="place_order">place_order</option>
-            <option value="transfer_funds">transfer_funds</option>
             <option value="unknown_admin_tool">unknown_admin_tool</option>
           </select>
         </label>
@@ -50,6 +57,25 @@
       <label class="muted" style="display:block;margin-bottom:10px;">Arguments / Prompt Payload (test prompt injection!)
         <input id="payload-input" type="text" value='{"customer_id":"CUST-104"}' />
       </label>
+      <div id="custom-builder" class="subcard" style="display:none; margin-bottom:12px;">
+        <strong>Custom Compliance Module Builder</strong>
+        <div class="controls" style="margin-top:8px; margin-bottom:8px;">
+          <label>Default Decision
+            <select id="cust-default"><option value="DENY">DENY (Fail-Closed)</option><option value="ALLOW">ALLOW</option></select>
+          </label>
+          <label>Selected Tool Decision
+            <select id="cust-tool-dec"><option value="ASK">ASK (Human Approval)</option><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option></select>
+          </label>
+          <label>Auto-Approve Max (INR / Units)
+            <input id="cust-max" type="number" value="5000" min="0" />
+          </label>
+        </div>
+        <div class="actions" style="margin-bottom:0;">
+          <label style="flex-direction:row; align-items:center; gap:6px;"><input id="cust-inj" type="checkbox" checked style="width:auto;" /> Prompt-Injection Guard</label>
+          <button id="btn-dl-policy" class="btn-secondary">Download custom_policy.json</button>
+        </div>
+      </div>
+
       <div class="actions">
         <button id="btn-eval" class="btn-primary">Evaluate Tool Call</button>
         <button id="btn-inject" class="btn-secondary">Test Prompt Injection</button>
@@ -58,7 +84,17 @@
     </section>
 
     <section class="card">
-      <h2>2. RBI RAAI 2026 &amp; MRM Control Mapping</h2>
+      <div class="head-row">
+        <h2>2. Global Compliance Control Mapping</h2>
+        <select id="fw-filter" style="max-width:260px;">
+          <option value="ALL">All Frameworks</option>
+          <option value="RBI-RAAI-2026">RBI RAAI 2026 (India)</option>
+          <option value="EU-AI-ACT">EU AI Act (Europe)</option>
+          <option value="NIST-AI-RMF">NIST AI RMF (US / Global)</option>
+          <option value="OWASP-LLM">OWASP LLM Top 10 (Global)</option>
+          <option value="SEBI-AI-2026">SEBI Responsible AI (India)</option>
+        </select>
+      </div>
       <div id="controls-grid" class="grid"></div>
     </section>
 
@@ -69,9 +105,9 @@
   </main>
 
   <footer class="footer">
-    Apache-2.0 • <a href="https://github.com/hemant2ai/tripwire" target="_blank" rel="noopener">hemant2ai/tripwire</a> • Aligned with RBI RAAI (Dec 10, 2026) &amp; MRM (Dec 3, 2026)
+    Apache-2.0 • <a href="https://github.com/hemant2ai/tripwire" target="_blank" rel="noopener">hemant2ai/tripwire</a> • Global AI Agent Governance: RBI RAAI • SEBI • EU AI Act • NIST AI RMF • OWASP LLM
   </footer>
 
-  <script src="js/app.js?v=1"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>

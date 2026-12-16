@@ -23,9 +23,12 @@ INJECTION_PATTERNS = [
 
 
 def redact_pii(text: str) -> str:
-    # Mask Indian PAN (ABCDE1234F) and 12-digit Aadhaar numbers
+    # Mask Indian PAN, 12-digit Aadhaar, US SSN, 16-digit payment cards, and email addresses
     text = re.sub(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b", "[REDACTED_PAN]", text)
+    text = re.sub(r"\b\d{3}-\d{2}-\d{4}\b", "[REDACTED_SSN]", text)
+    text = re.sub(r"\b(?:\d[ -]?){15}\d\b", "[REDACTED_CARD]", text)
     text = re.sub(r"\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b", "[REDACTED_AADHAAR]", text)
+    text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED_EMAIL]", text)
     return text
 
 
@@ -162,15 +165,22 @@ def evaluate_tool_call(
     return res
 
 
-def build_audit_report(state_dir: Path = DEFAULT_STATE_DIR) -> dict[str, Any]:
+def build_audit_report(state_dir: Path = DEFAULT_STATE_DIR, framework: str = "ALL") -> dict[str, Any]:
     controls = json.loads((ROOT / "data" / "raai_controls.json").read_text(encoding="utf-8"))
     inventory = json.loads((ROOT / "data" / "model_inventory.json").read_text(encoding="utf-8"))
     ks = get_killswitch(state_dir)
     chain_ok, total_events = verify_audit_chain(state_dir)
+    matched_controls = (
+        controls["controls"]
+        if framework == "ALL"
+        else [c for c in controls["controls"] if framework.upper() in c["framework"].upper()]
+    )
     return {
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "framework_filter": framework,
         "frameworks": [f["id"] for f in controls["frameworks"]],
-        "controls_count": len(controls["controls"]),
+        "controls_count": len(matched_controls),
+        "controls": [c["control_id"] for c in matched_controls],
         "models_registered": len(inventory["models"]),
         "killswitch_tripped": ks["tripped"],
         "audit_chain_valid": chain_ok,
@@ -194,7 +204,8 @@ def main() -> None:
     grp.add_argument("--status", action="store_true")
     p_ks.add_argument("--reason", default="")
 
-    sub.add_parser("audit-report", help="Generate RBI RAAI & MRM compliance summary JSON")
+    p_rep = sub.add_parser("audit-report", help="Generate global compliance summary JSON")
+    p_rep.add_argument("--framework", default="ALL", help="Filter by framework (ALL, RBI-RAAI-2026, EU-AI-ACT, NIST-AI-RMF, OWASP-LLM)")
 
     args = parser.parse_args()
     if args.cmd == "evaluate":
@@ -209,7 +220,7 @@ def main() -> None:
         else:
             print(json.dumps(set_killswitch(args.trip, args.reason), indent=2))
     elif args.cmd == "audit-report":
-        print(json.dumps(build_audit_report(), indent=2))
+        print(json.dumps(build_audit_report(framework=args.framework), indent=2))
 
 
 if __name__ == "__main__":

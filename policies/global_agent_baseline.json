@@ -1,0 +1,14 @@
+{
+  "policy_id": "global-agent-baseline",
+  "version": 1,
+  "default_decision": "DENY",
+  "rules": {
+    "read_docs": { "decision": "ALLOW", "control": "RAAI-01 / OWASP-LLM06" },
+    "search_kb": { "decision": "ALLOW", "control": "RAAI-01 / OWASP-LLM06" },
+    "send_email": { "decision": "ASK", "control": "RAAI-02 / EU-ART14" },
+    "charge_card": { "decision": "ASK", "max_auto_inr": 1000, "control": "RAAI-02 / EU-ART14" },
+    "write_file": { "decision": "ASK", "control": "RAAI-01 / OWASP-LLM06" },
+    "delete_db": { "decision": "DENY", "control": "RAAI-01 / OWASP-LLM06" },
+    "run_shell": { "decision": "DENY", "control": "RAAI-01 / OWASP-LLM06" }
+  }
+}
