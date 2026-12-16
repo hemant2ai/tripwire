@@ -7,6 +7,7 @@ import hashlib
 import json
 import re
 import sys
+import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -188,6 +189,36 @@ def build_audit_report(state_dir: Path = DEFAULT_STATE_DIR, framework: str = "AL
     }
 
 
+DEFAULT_REMOTE_BASE = "https://raw.githubusercontent.com/hemant2ai/tripwire/main"
+
+
+def pull_remote_policies(
+    base_url: str = DEFAULT_REMOTE_BASE,
+    *,
+    target_root: Path = ROOT,
+    opener: Any = urllib.request.urlopen,
+) -> dict[str, Any]:
+    """Fetch latest controls and policy presets from upstream without updating engine code."""
+    files = [
+        "data/raai_controls.json",
+        "policies/nbfc_lending_strict.json",
+        "policies/sebi_advisory_readonly.json",
+        "policies/eu_ai_act_high_risk.json",
+        "policies/global_agent_baseline.json",
+    ]
+    updated: list[str] = []
+    for rel in files:
+        url = base_url.rstrip("/") + "/" + rel
+        with opener(url, timeout=5) as resp:
+            raw = resp.read().decode("utf-8")
+        json.loads(raw)  # fail closed if invalid JSON
+        dest = target_root / rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(raw, encoding="utf-8")
+        updated.append(rel)
+    return {"updated": updated, "synced_at": datetime.now(timezone.utc).isoformat()}
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="tripwire — RBI RAAI 2026 & MRM Agent Policy Gate & Kill-Switch")
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -207,6 +238,9 @@ def main() -> None:
     p_rep = sub.add_parser("audit-report", help="Generate global compliance summary JSON")
     p_rep.add_argument("--framework", default="ALL", help="Filter by framework (ALL, RBI-RAAI-2026, EU-AI-ACT, NIST-AI-RMF, OWASP-LLM)")
 
+    p_pull = sub.add_parser("pull-policies", help="Sync latest controls and policy presets from remote manifest")
+    p_pull.add_argument("--base-url", default=DEFAULT_REMOTE_BASE)
+
     args = parser.parse_args()
     if args.cmd == "evaluate":
         policy = json.loads(args.policy.read_text(encoding="utf-8"))
@@ -221,6 +255,8 @@ def main() -> None:
             print(json.dumps(set_killswitch(args.trip, args.reason), indent=2))
     elif args.cmd == "audit-report":
         print(json.dumps(build_audit_report(framework=args.framework), indent=2))
+    elif args.cmd == "pull-policies":
+        print(json.dumps(pull_remote_policies(args.base_url), indent=2))
 
 
 if __name__ == "__main__":

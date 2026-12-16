@@ -87,6 +87,29 @@ class TestTripwire(unittest.TestCase):
             rep = tripwire.build_audit_report(state_dir=st, framework="EU-AI-ACT")
             self.assertGreaterEqual(rep["controls_count"], 3)
 
+    def test_pull_remote_policies_validates_and_writes(self) -> None:
+        class FakeResp:
+            def __init__(self, data: str) -> None:
+                self._data = data.encode("utf-8")
+
+            def read(self) -> bytes:
+                return self._data
+
+            def __enter__(self) -> "FakeResp":
+                return self
+
+            def __exit__(self, *args: object) -> None:
+                return None
+
+        with tempfile.TemporaryDirectory() as tmp:
+            res = tripwire.pull_remote_policies(
+                "https://example.com",
+                target_root=Path(tmp),
+                opener=lambda url, timeout=5: FakeResp('{"version": 2, "rules": {}}'),
+            )
+            self.assertEqual(len(res["updated"]), 5)
+            self.assertTrue((Path(tmp) / "policies" / "nbfc_lending_strict.json").exists())
+
 
 if __name__ == "__main__":
     unittest.main()
