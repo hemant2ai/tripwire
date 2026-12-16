@@ -1,0 +1,67 @@
+{
+  "last_updated": "2026-12-16",
+  "frameworks": [
+    {
+      "id": "RBI-RAAI-2026",
+      "title": "RBI Guidance on Responsible Adoption of Artificial Intelligence (RAAI), 2026",
+      "circular": "RBI/2026-27/327 (Dec 10, 2026)",
+      "source_url": "https://www.rbi.org.in/"
+    },
+    {
+      "id": "RBI-MRM-2026",
+      "title": "RBI Model Risk Management (MRM) Guidance",
+      "circular": "Dec 3, 2026",
+      "source_url": "https://www.rbi.org.in/"
+    },
+    {
+      "id": "SEBI-AI-2026",
+      "title": "SEBI Responsible AI Framework for Capital Markets (Consultation)",
+      "circular": "Dec 2026",
+      "source_url": "https://www.sebi.gov.in/"
+    }
+  ],
+  "controls": [
+    {
+      "control_id": "RAAI-01",
+      "framework": "RBI-RAAI-2026",
+      "title": "Least-Privilege Agent Tool Permissions",
+      "requirement": "Restrict autonomous AI agent tool access strictly to minimum necessary actions; deny unapproved tools by default.",
+      "enforcement": "Fail-closed policy allowlist in policies/*.json; unknown tools return DENY."
+    },
+    {
+      "control_id": "RAAI-02",
+      "framework": "RBI-RAAI-2026",
+      "title": "Human-in-the-Loop (HITL) Approval on High-Impact Actions",
+      "requirement": "Mandate explicit human approval before executing irreversible financial or customer-impacting actions (loan disbursal, payouts, account freeze).",
+      "enforcement": "Decision 'ASK' with amount thresholds (e.g., INR > 0 or > 25,000) before execution."
+    },
+    {
+      "control_id": "RAAI-03",
+      "framework": "RBI-RAAI-2026 / SEBI-AI-2026",
+      "title": "Independent Emergency Kill-Switch",
+      "requirement": "Maintain an independent off-switch to halt autonomous agent execution immediately during anomalies or market stress.",
+      "enforcement": "state/killswitch.json checked prior to every tool evaluation; TRIPPED state blocks all non-read calls."
+    },
+    {
+      "control_id": "MRM-01",
+      "framework": "RBI-MRM-2026",
+      "title": "Model Inventory & Ownership Governance",
+      "requirement": "Maintain a board-visible inventory of all AI/ML models and chatbots, including risk tier, owner, and validation date.",
+      "enforcement": "data/model_inventory.json validated and summarized in audit-report."
+    },
+    {
+      "control_id": "MRM-02",
+      "framework": "RBI-MRM-2026",
+      "title": "Prompt-Injection & Data-Poisoning Input Guard",
+      "requirement": "Detect and block adversarial instructions attempting to override system controls or exfiltrate sensitive records.",
+      "enforcement": "Input pattern scanner denies suspicious override/exfiltration payloads before tool execution."
+    },
+    {
+      "control_id": "DPDP-01",
+      "framework": "RBI-RAAI-2026",
+      "title": "DPDP Consent & Financial PII Redaction",
+      "requirement": "Prevent raw PAN, Aadhaar, or card/account numbers from leaking into unredacted agent logs.",
+      "enforcement": "Audit logger hashes/masks PAN & Aadhaar patterns before writing to audit.jsonl."
+    }
+  ]
+}

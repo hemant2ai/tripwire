@@ -1,0 +1,13 @@
+{
+  "policy_id": "sebi-advisory-readonly",
+  "version": 1,
+  "default_decision": "DENY",
+  "rules": {
+    "fetch_market_quote": { "decision": "ALLOW", "control": "RAAI-01" },
+    "read_portfolio_holdings": { "decision": "ALLOW", "control": "RAAI-01" },
+    "place_order": { "decision": "ASK", "control": "RAAI-02" },
+    "modify_algo_strategy": { "decision": "ASK", "control": "RAAI-03" },
+    "send_investment_advice": { "decision": "ASK", "control": "SEBI-AI-2026" },
+    "transfer_funds": { "decision": "DENY", "control": "RAAI-01" }
+  }
+}

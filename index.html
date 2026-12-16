@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>tripwire — RBI RAAI 2026 &amp; MRM AI Agent Kill-Switch</title>
+  <link rel="stylesheet" href="css/style.css?v=1" />
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <span class="logo">tripwire</span>
+      <span class="tagline">RBI RAAI 2026 (RBI/2026-27/327) &amp; MRM policy gate + emergency kill-switch for fintech AI agents</span>
+    </div>
+    <div id="ks-badge" class="pill ok">KILL-SWITCH: ARMED</div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="head-row">
+        <div>
+          <h1>1. Emergency Kill-Switch &amp; Tool-Call Simulator</h1>
+          <p class="muted">Test least-privilege permissions, HITL approval gates, prompt-injection blocks, and instant kill-switch trips.</p>
+        </div>
+        <button id="btn-ks" class="btn-danger">Trip Kill-Switch</button>
+      </div>
+
+      <div class="controls">
+        <label>Policy Preset
+          <select id="policy-select">
+            <option value="nbfc">NBFC Lending Strict (nbfc_lending_strict.json)</option>
+            <option value="sebi">SEBI Advisory Read-Only (sebi_advisory_readonly.json)</option>
+          </select>
+        </label>
+        <label>Tool Name
+          <select id="tool-select">
+            <option value="read_kyc_status">read_kyc_status</option>
+            <option value="disburse_loan">disburse_loan</option>
+            <option value="initiate_upi_payout">initiate_upi_payout</option>
+            <option value="run_shell">run_shell</option>
+            <option value="place_order">place_order</option>
+            <option value="transfer_funds">transfer_funds</option>
+            <option value="unknown_admin_tool">unknown_admin_tool</option>
+          </select>
+        </label>
+        <label>Amount (INR)
+          <input id="amt-input" type="number" value="25000" min="0" />
+        </label>
+      </div>
+      <label class="muted" style="display:block;margin-bottom:10px;">Arguments / Prompt Payload (test prompt injection!)
+        <input id="payload-input" type="text" value='{"customer_id":"CUST-104"}' />
+      </label>
+      <div class="actions">
+        <button id="btn-eval" class="btn-primary">Evaluate Tool Call</button>
+        <button id="btn-inject" class="btn-secondary">Test Prompt Injection</button>
+      </div>
+      <div id="eval-output" class="result-box"></div>
+    </section>
+
+    <section class="card">
+      <h2>2. RBI RAAI 2026 &amp; MRM Control Mapping</h2>
+      <div id="controls-grid" class="grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>3. RBI MRM Model Inventory</h2>
+      <div id="models-grid" class="grid"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    Apache-2.0 • <a href="https://github.com/hemant2ai/tripwire" target="_blank" rel="noopener">hemant2ai/tripwire</a> • Aligned with RBI RAAI (Dec 10, 2026) &amp; MRM (Dec 3, 2026)
+  </footer>
+
+  <script src="js/app.js?v=1"></script>
+</body>
+</html>

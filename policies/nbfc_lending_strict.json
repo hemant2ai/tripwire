@@ -1,0 +1,14 @@
+{
+  "policy_id": "nbfc-lending-strict",
+  "version": 1,
+  "default_decision": "DENY",
+  "rules": {
+    "read_kyc_status": { "decision": "ALLOW", "control": "RAAI-01" },
+    "fetch_credit_bureau": { "decision": "ALLOW", "control": "RAAI-01" },
+    "disburse_loan": { "decision": "ASK", "max_auto_inr": 0, "control": "RAAI-02" },
+    "initiate_upi_payout": { "decision": "ASK", "max_auto_inr": 5000, "control": "RAAI-02" },
+    "freeze_customer_account": { "decision": "ASK", "control": "RAAI-02" },
+    "export_pii_dump": { "decision": "DENY", "control": "DPDP-01" },
+    "run_shell": { "decision": "DENY", "control": "RAAI-01" }
+  }
+}

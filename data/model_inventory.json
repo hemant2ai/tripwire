@@ -1,0 +1,23 @@
+{
+  "last_updated": "2026-12-16",
+  "models": [
+    {
+      "model_id": "credit-triage-agent-v1",
+      "provider": "Internal / Open-Weights",
+      "use_case": "NBFC Loan Underwriting Assistant",
+      "mrm_tier": "Tier-1 (High Impact)",
+      "owner": "Head of Credit Risk",
+      "last_validated": "2026-12-10",
+      "policy_preset": "nbfc-lending-strict"
+    },
+    {
+      "model_id": "wealth-brief-copilot-v2",
+      "provider": "Managed LLM",
+      "use_case": "SEBI Research & Portfolio Summary",
+      "mrm_tier": "Tier-2 (Customer Facing)",
+      "owner": "Compliance & Advisory Desk",
+      "last_validated": "2026-12-12",
+      "policy_preset": "sebi-advisory-readonly"
+    }
+  ]
+}
